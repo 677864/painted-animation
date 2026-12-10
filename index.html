@@ -1,0 +1,319 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手绘动画 — 用代码画出来的水彩卡通</title>
+<meta name="description" content="用水彩笔刷、干笔勾线和 p5.js 在代码里画出来的手绘卡通。看演示、拖动引擎实时重画每一帧，也可以把你的歌传进来，跟着节拍试画画面。">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23F3EBDC'/><rect x='8' y='11' width='16' height='13' rx='2' fill='%23C96F4E'/><circle cx='13' cy='16' r='1.6' fill='%232A2320'/><circle cx='19' cy='16' r='1.6' fill='%232A2320'/></svg>">
+</head>
+<body>
+
+<canvas id="out" width="1920" height="1080" hidden></canvas>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top">手绘动画<span>·</span>painted</a>
+    <nav>
+      <a href="#generate">正式生成</a>
+      <a href="#your-song">先试画</a>
+      <a href="#demo">演示</a>
+      <a href="#inside">引擎内窥</a>
+      <a href="#frames">静帧</a>
+      <a href="#how">原理</a>
+      <a class="btn btn-sm" href="#make">开始创作</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="kicker">水彩卡通 · 完全由代码绘制</p>
+      <h1>小小的手绘家伙<br>在等一场雨。</h1>
+      <p class="lede">这部片子的每一帧都由程序画出来：柔和的水彩铺色、干笔勾线，还有每秒重新抖十二次的“手抖感”。
+        引擎就在你的浏览器里跑——往下拖，随时让它重画任意一帧。</p>
+      <div class="actions">
+        <a class="btn" href="#generate">上传音频，正式生成</a>
+        <a class="btn btn-ghost" href="#your-song">先试画一版</a>
+      </div>
+      <ul class="meta">
+        <li><b>11 秒</b> 循环</li>
+        <li><b>1920×1080</b> · 24 fps</li>
+        <li><b>0 张</b> 图片素材</li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      <video id="heroVideo" src="media/demo.mp4" poster="media/frames/f5_6.jpg" data-seek="5.6" autoplay muted loop playsinline></video>
+      <p class="cap">“访客与星星”——演示场景，已渲染成 MP4。</p>
+    </div>
+  </section>
+
+  <section id="generate" class="wrap">
+    <h2>正式生成</h2>
+    <p class="sub">选一首歌，页面会<b>直接在浏览器里渲染成片</b>：逐帧画出 1920×1080，再用 WebCodecs 把画面和音乐编成
+      MP4 交给你下载。不想等，也可以下载生成单，交给 painted-animation 离线渲染。</p>
+
+    <div class="gen">
+      <div class="gen-step">
+        <h3><span>1</span> 选择音乐</h3>
+        <div id="jobDrop" class="drop drop-sm">
+          <input id="jobFile" type="file" accept="audio/*" hidden>
+          <button id="jobPick" class="btn" type="button">选择音频文件</button>
+          <p class="drop-hint">或把 mp3 / wav / m4a / ogg 拖到这里 · 只在浏览器里分析，不上传</p>
+        </div>
+        <p id="jobMeta" class="job-meta" hidden></p>
+      </div>
+
+      <div class="gen-step">
+        <h3><span>2</span> 定几个选项</h3>
+        <div class="opts">
+          <div class="opt">
+            <span class="opt-label">时长</span>
+            <div class="seg" data-key="length">
+              <button type="button" class="on" data-v="full">整首</button>
+              <button type="button" data-v="90">前 90 秒</button>
+              <button type="button" data-v="10">前 10 秒试</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span class="opt-label">画幅</span>
+            <div class="seg" data-key="aspect">
+              <button type="button" class="on" data-v="16:9">16:9</button>
+              <button type="button" data-v="9:16" disabled title="浏览器直接渲染只出 16:9；竖屏请用生成单离线渲染">9:16</button>
+              <button type="button" data-v="1:1" disabled title="浏览器直接渲染只出 16:9；方屏请用生成单离线渲染">1:1</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span class="opt-label">基调</span>
+            <div class="seg" data-key="style">
+              <button type="button" class="on" data-v="dry-plain">干涸原野</button>
+              <button type="button" data-v="rain-city">雨夜</button>
+              <button type="button" data-v="night-field">星空</button>
+            </div>
+          </div>
+          <div class="opt">
+            <label class="opt-label" for="jobTitle">片名</label>
+            <input id="jobTitle" class="field" type="text" placeholder="留空就用文件名">
+          </div>
+        </div>
+        <p class="opt-note">浏览器直接渲染固定 1920×1080 / 24 fps；竖屏、方屏请交出生成单离线渲染，引擎会按比例重排画面。</p>
+      </div>
+
+      <div class="gen-step">
+        <h3><span>3</span> 渲染成片</h3>
+        <div class="gen-actions">
+          <button id="genRender" class="btn" type="button" disabled>开始渲染</button>
+          <button id="jobJson" class="btn btn-ghost" type="button" disabled>下载生成单 .json</button>
+          <button id="jobMd" class="btn btn-ghost" type="button" disabled>下载说明 .md</button>
+          <button id="jobCopy" class="btn btn-ghost" type="button" disabled>复制给 agent 的指令</button>
+        </div>
+        <p id="jobStatus" class="job-status">选一首歌，按钮就会亮。</p>
+
+        <div id="filmWrap" class="film-render" hidden>
+          <div class="film-top">
+            <div class="film-bar"><i id="filmBar"></i></div>
+            <span id="filmPct" class="film-pct">0%</span>
+          </div>
+          <div class="film-row"><span id="filmPhase">准备编码器…</span><span id="filmEta"></span></div>
+          <canvas id="filmPreview" width="1920" height="1080" class="film-preview"></canvas>
+          <button id="filmCancel" class="btn btn-ghost" type="button">取消渲染</button>
+        </div>
+
+        <div id="filmDone" class="film-done" hidden>
+          <video id="filmVideo" controls playsinline></video>
+          <p id="filmNote" class="opt-note"></p>
+          <a id="filmDownload" class="btn" download="painted-film.mp4" href="#">下载影片</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="opt-note">浏览器里每帧约 0.3–0.5 秒：前 10 秒约 1–2 分钟，前 90 秒约 10–18 分钟，整首四分钟约半小时。
+      渲染时请插电、别关掉这个标签页。</p>
+
+    <ol class="gen-how">
+      <li>把 <b>mv-job.json</b>、<b>生成单.md</b> 和 <b>这首歌</b>放进同一个文件夹。</li>
+      <li>在 DeepSeek Harness（或 Claude Code）里装上 painted-animation skill，把“复制给 agent 的指令”粘进去。</li>
+      <li>它先用生成单建项目、出分镜和预览帧；你点头之后，它再逐帧渲染、用 ffmpeg 合片。</li>
+    </ol>
+  </section>
+
+  <section id="your-song" class="band song-band">
+    <div class="wrap">
+      <h2>先试画一版</h2>
+      <p class="sub">想先看看效果，就留在这里：上传同一首歌，页面会用引擎跟着节拍逐拍画给你看。文件只在你的浏览器里解码。
+        要完整成片，走上面的<a href="#generate">正式生成</a>。</p>
+
+      <div id="drop" class="drop">
+        <input id="audioFile" type="file" accept="audio/*" hidden>
+        <button id="pick" class="btn" type="button">选择音频文件</button>
+        <p class="drop-hint">或者把 mp3 / wav / m4a / ogg 直接拖到这里</p>
+      </div>
+
+      <div id="songPanel" class="song" hidden>
+        <div class="song-head">
+          <div>
+            <p id="songName" class="song-name"></p>
+            <p id="songMeta" class="song-meta"></p>
+          </div>
+          <button id="songChange" class="btn btn-ghost btn-sm" type="button">换一首</button>
+        </div>
+        <audio id="songAudio" controls preload="metadata"></audio>
+        <div class="song-stage">
+          <canvas id="songStage" width="1920" height="1080"></canvas>
+          <div id="songLoading" class="loading">正在画第一拍…</div>
+        </div>
+        <div class="song-foot">
+          <span id="beatDot" class="beat-dot" aria-hidden="true"></span>
+          <span id="songStatus" class="song-status">按播放，它就开始跟着拍子换画面</span>
+          <span id="songPerf" class="perf"></span>
+        </div>
+        <p class="note">这是实时试画：浏览器每秒只画得出 2–4 帧，所以看起来像逐拍的慢镜头。真正的成片由 painted-animation
+          离线渲染——每一帧单独画，再交给 ffmpeg 合成，画面质量和时间轴都不受浏览器限制。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="wrap">
+    <h2>演示</h2>
+    <p class="sub">一块方形的小家伙，在夜里的山坡上，遇见一颗落下来的星星，一次圆形转场。两个镜头，十一秒。</p>
+    <figure class="film">
+      <video id="mainVideo" src="media/demo.mp4" poster="media/frames/f5_6.jpg" data-seek="5.6" controls playsinline preload="none"></video>
+    </figure>
+    <div class="facts">
+      <div><b>媒材</b><span>p5.js + p5.brush——真的笔刷，不是滤镜</span></div>
+      <div><b>镜头</b><span>一个世界，一台会动的相机；每个镜头都是时间的纯函数</span></div>
+      <div><b>输出</b><span>无头 Chrome 逐帧绘制，ffmpeg 合成视频</span></div>
+      <div><b>可复现</b><span>同一个随机种子，同一部片子——零手绘素材</span></div>
+    </div>
+  </section>
+
+  <section id="inside" class="band">
+    <div class="wrap">
+      <h2>引擎内窥</h2>
+      <p class="sub">这不是录屏。这是画出那支 MP4 的引擎，此刻正在运行：拖动滑块，它就在你面前重画这一帧。</p>
+
+      <div class="player">
+        <div class="stage">
+          <canvas id="stage" width="1920" height="1080"></canvas>
+          <div id="loading" class="loading">正在画第一帧…</div>
+        </div>
+        <div class="controls">
+          <button id="play" class="btn btn-sm" type="button">实时播放</button>
+          <input id="scrub" type="range" min="0" max="11" step="0.0417" value="0" aria-label="时间">
+          <span id="tt" class="time">0.00 秒</span>
+        </div>
+        <div class="chips">
+          <button class="chip" data-t="0">镜头一 · 坠落</button>
+          <button class="chip" data-t="5.6">镜头二 · 重逢</button>
+          <button class="chip" data-t="10.6">圆形收尾</button>
+          <span id="perf" class="perf"></span>
+        </div>
+        <p class="note">实时绘制比成片慢：每一帧都是一次完整的笔刷渲染，所以“实时播放”是逐帧慢放过一遍，
+          右下角显示的是每帧的真实耗时。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="frames" class="wrap">
+    <h2>静帧</h2>
+    <p class="sub">从 MP4 里截下的六帧——纸纹、洇开的水色、干笔的线和全部笔触都在。</p>
+    <div class="grid">
+      <figure><img src="media/frames/f0_6.jpg" alt="夜色中的原野，月亮和举起手臂的小家伙"><figcaption>0.6 秒</figcaption></figure>
+      <figure><img src="media/frames/f2_6.jpg" alt="小家伙抬头看一颗星星"><figcaption>2.6 秒</figcaption></figure>
+      <figure><img src="media/frames/f5_6.jpg" alt="星星落在小家伙身边的草地上"><figcaption>5.6 秒</figcaption></figure>
+      <figure><img src="media/frames/f6_2.jpg" alt="小家伙捧起落下来的星星"><figcaption>6.2 秒</figcaption></figure>
+      <figure><img src="media/frames/f8_2.jpg" alt="小家伙头顶冒出爱心"><figcaption>8.2 秒</figcaption></figure>
+      <figure><img src="media/frames/f10_4.jpg" alt="圆形转场收在小家伙身上"><figcaption>10.4 秒</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="how" class="band">
+    <div class="wrap">
+      <h2>原理</h2>
+      <div class="steps">
+        <article>
+          <h3><span>01</span> 一个镜头，一段文字</h3>
+          <p>每个镜头就是一段清单：画面里有什么、小家伙做什么、用哪种转场走出去。时间点卡在音乐的拍子上。</p>
+        </article>
+        <article>
+          <h3><span>02</span> 画，不是像素</h3>
+          <p>世界库用笔刷搭出天空、地面、裂缝和天气——会洇开的水色、会抖的墨线、一张永不重复的纸纹。</p>
+        </article>
+        <article>
+          <h3><span>03</span> 出帧</h3>
+          <p>无头浏览器按 1920×1080 逐帧绘制，ffmpeg 把它们和音乐缝在一起。整部片子不过是一袋数字。</p>
+        </article>
+      </div>
+      <div class="code">
+        <div class="code-head">一个镜头大概长这样</div>
+        <pre><code>function s2(t, lt, dur) {
+  camBegin(x + 40, gy - 170, 1.1);        // 手持相机的轻微漂移
+  SH.sky(t, { wisps: 4 });
+  SH.ground(t, { horizon: 700, grass: 6, plates: 26 });
+  SH.umbrella(umb.x, umb.y, 1.45, { open: 0, rot: umb.rot });
+  clawd(x, gy, 36, { ...mood, view: 'side', aR: .35 });
+  camEnd();
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="make" class="wrap">
+    <div class="make">
+      <div>
+        <h2>开始创作</h2>
+        <p class="sub">这个页面来自 <b>painted-animation</b>——给写代码的 agent（Claude Code、DeepSeek Harness 等等）用的一个 skill。
+          你说一段故事：短片、MV、歌词视频都行；它负责搭世界、写镜头、出预览，最后渲染成片。</p>
+        <ol class="checks">
+          <li>一个文件夹：引擎、笔刷库、故事指南</li>
+          <li>一个项目骨架，和一个能拖着看的预览器</li>
+          <li>需要的话，从歌里推节拍、对歌词</li>
+          <li>在自己机器上渲染合成——不上云、不上传</li>
+        </ol>
+      </div>
+      <aside class="card">
+        <h3>笔刷的规则</h3>
+        <p>不用照片、不描图、不在现成素材上盖滤镜。每一道痕迹都来自一次笔刷调用：paint() 铺水色，inkLine() 划线。
+          如果一帧看起来像画，那是因为程序画了它——每秒十二次，每次略有不同，而且是故意的。</p>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p>用 p5.js + p5.brush 画 · 无头 Chrome 出帧 · ffmpeg 合成。</p>
+      <p class="tiny">演示片与静帧 © painted-animation 项目。你用这个 skill 渲染的歌，版权归你——这个页面本身不带音乐。</p>
+    </div>
+  </footer>
+</main>
+
+<script>window.SITE_PLAYER = true;</script>
+<script src="vendor/p5.min.js"></script>
+<script src="vendor/p5.brush.js"></script>
+<script src="engine/config.js"></script>
+<script src="engine/core.js"></script>
+<script src="engine/clawd.js"></script>
+<script src="engine/timeline.js"></script>
+<script src="engine/scenes/_shared.js"></script>
+<script src="engine/scenes/demo.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/player.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/job.js"></script>
+<script src="vendor/mp4-muxer.js"></script>
+<script src="vendor/webm-muxer.js"></script>
+<script src="js/film.js"></script>
+
+<script>
+  // 演示视频：停在画面完整的一帧，而不是第 0 秒的笔刷转场
+  document.querySelectorAll('video[data-seek]').forEach((v) => {
+    v.addEventListener('loadedmetadata', () => {
+      if (v.currentTime === 0) v.currentTime = Number(v.dataset.seek || 5.6);
+    }, { once: true });
+  });
+</script>
+</body>
+</html>
