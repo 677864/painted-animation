@@ -254,7 +254,8 @@
     const demo = { duration: PROJECT.duration, bpm: PROJECT.bpm, offset: PROJECT.offset };
     const song = (window.JobState && window.JobState.song) || {};
     const bpm = song.bpm || 96;
-    if (window.buildFilm) window.buildFilm({ seconds, bpm, seed: seedOf(`${song.title || ''}|${song.file || ''}|${seconds.toFixed(2)}`) });
+    const opts = (window.JobState && window.JobState.opts) || {};
+    if (window.buildFilm) window.buildFilm({ seconds, bpm, style: opts.style, seed: seedOf(`${song.title || ''}|${song.file || ''}|${seconds.toFixed(2)}|${opts.style || ''}`) });
     else window.applyProject({ duration: seconds, bpm, offset: 0 });
     return () => {
       SHOTS.length = 0; SHOTS.push(...demoShots);

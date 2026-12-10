@@ -207,3 +207,11 @@ section.band > .wrap { padding: 0; }
 .credit-line { margin: 6px 0 0; font-size: 15px; color: var(--ink); }
 .credit-line b { font-weight: 600; }
 @media (max-width: 520px) { .credit-face { width: 62px; height: 62px; } .credit-line { font-size: 14px; } }
+
+/* ---- skill 下载 ---- */
+.skill { padding-top: 8px; }
+.skill-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 22px; }
+.btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+.skill-steps { margin: 0; padding-left: 22px; color: var(--ink-soft); line-height: 1.8; font-size: 15px; }
+.skill-steps li { margin-bottom: 6px; }
+.skill code, .skill-steps code { font-size: 13px; background: rgba(42, 35, 32, .07); border-radius: 4px; padding: 1px 5px; }

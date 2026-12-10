@@ -1,4 +1,4 @@
-﻿// generic.js — 让任何一首歌都能在网页里生成一部多镜头短片。
+// generic.js — 让任何一首歌都能在网页里生成一部多镜头短片。
 //
 // 演示片（demo.js）是一个手写的 11 秒故事；这里不是另一段故事，而是一套"词汇表"：
 // 远景、相遇、近景、雨。window.buildFilm({ seconds, bpm, seed }) 用同一套词汇，
@@ -12,23 +12,27 @@
   const NIGHT = [PAL.indigo, PAL.violet];
   const SWEEP = [PAL.cream, mixCol(PAL.ochre, PAL.clay, .35)];   // 转场：一道米白色的刷痕扫过夜空
 
+  // 基调：页面上选的「干涸原野 / 雨夜 / 星空」换掉天空、地面和天气，不换镜头语言
+  let THEME = null;
+  const T = (k, d) => (THEME && THEME[k]) || d;
+
   // ---------- 布景 ----------
   // 天空：底色 + 一层山一样的云 + 闪烁的星 + 月亮。sky o: { moon: [x,y,r], stars, cloud, ripple }
   function sky(t, o = {}) {
     boilSeed('gSky');
-    paint(rectPts(-700, -500, W + 1400, H + 1000), { wash: PAL.night, ink: null });
-    paint(ellPts(W * .55, H * 1.02, W * .8, H * .5, 30, 10), { fill: PAL.violet, fillOp: 105, bleed: .3, tex: .6, ink: null });
-    paint(ellPts(W * .22, H * .12, W * .38, H * .26, 24, 10), { fill: PAL.indigo, fillOp: 85, bleed: .3, tex: .5, ink: null });
+    paint(rectPts(-700, -500, W + 1400, H + 1000), { wash: T('base', PAL.night), ink: null });
+    paint(ellPts(W * .55, H * 1.02, W * .8, H * .5, 30, 10), { fill: T('band', PAL.violet), fillOp: 105, bleed: .3, tex: .6, ink: null });
+    paint(ellPts(W * .22, H * .12, W * .38, H * .26, 24, 10), { fill: T('high', PAL.indigo), fillOp: 85, bleed: .3, tex: .5, ink: null });
     if (o.cloud !== 0) {   // 一条低云，横向缓慢漂移
       boilSeed('gCloud');
       const drift = o.drift || 26;
       for (let i = 0; i < 7; i++) {
         const x = ((hash(i + 40) * 1.4 - .2) * W + t * drift * (i % 2 ? 1 : .6)) % (W + 600) - 120;
         paint(ellPts(x, H * (.42 + .1 * hash(i + 7)), 220 + 160 * hash(i + 3), 70 + 40 * hash(i + 9), 18, 4),
-          { fill: mixCol(PAL.violet, PAL.indigo, .45), fillOp: 70, bleed: .25, tex: .6, ink: null });
+          { fill: mixCol(T('band', PAL.violet), PAL.indigo, .45), fillOp: 70, bleed: .25, tex: .6, ink: null });
       }
     }
-    for (let i = 0; i < (o.stars ?? 40); i++) {   // 每颗星一个自己的钟
+    for (let i = 0; i < (o.stars ?? (THEME ? THEME.stars : 40)); i++) {   // 每颗星一个自己的钟
       boilSeed('gStar' + i);
       const x = hash(i + 100) * (W + 200) - 100, y = hash(i + 200) * H * .62 - 30;
       let tw = .5 + .5 * Math.sin(t * (2 + 2 * hash(i + 300)) + i);
@@ -37,7 +41,7 @@
     }
     const [mx, my, mr] = o.moon || [270, 180, 66];
     boilSeed('gMoon');
-    paint(ellPts(mx, my, mr, mr, 24, 1.5), { wash: PAL.cream, fill: PAL.ochre, fillOp: 40, ink: PAL.ink, sw: .8 });
+    paint(ellPts(mx, my, mr, mr, 24, 1.5), { wash: T('moon', PAL.cream), fill: PAL.ochre, fillOp: 40, ink: PAL.ink, sw: .8 });
     paint(ellPts(mx - mr * .2, my - mr * .25, mr * .23, mr * .18, 10), { fill: mixCol(PAL.cream, PAL.ochre, .5), fillOp: 120, ink: null });
   }
 
@@ -94,8 +98,8 @@
     const x = walk.x;
     const mood = emotions(lt, [[0, 'sleepy'], [dur * .34, 'surprised'], [dur * .5, 'idea'], [dur * .6, 'excited']]);
     const facing = lt < dur * .3 ? {} : lt < dur * .36 ? turn(lt, dur * .3, dur * .36, 0, .25) : { view: 'side', walk: walk.walk, dy: (mood.dy || 0) * .4 + walk.dy };
-    hill(o.hx ?? 1560, o.hy ?? 900, o.hr ?? 820, o.hr2 ?? 260, mixCol(PAL.teal, PAL.night, .45), t, 10);
-    hill(700, 1010, 900, 220, mixCol(PAL.sap, PAL.night, .35), t, 16);
+    hill(o.hx ?? 1560, o.hy ?? 900, o.hr ?? 820, o.hr2 ?? 260, mixCol(T('hill', PAL.teal), PAL.night, .45), t, 10);
+    hill(700, 1010, 900, 220, mixCol(T('ground', PAL.sap), PAL.night, .35), t, 16);
     const gyy = hillY(x, 700, 1010, 900, 220) + 4;
     clawd(x, gyy, u, { ...mood, ...facing });
     if (o.star) {   // 远处一颗亮星，唱到一半时闪一下
@@ -115,9 +119,9 @@
     const touch = dur * .52;
     camBegin(960 + 14 * Math.sin(lt * .7), kf(lt, [[0, 560], [dur, 545]]), kf(lt, [[0, 1.02], [dur, 1.06]]));
     sky(t, { moon: o.moon });
-    hill(1280, 1180, 1320, 330, mixCol(PAL.teal, PAL.night, .45), t, 0);
+    hill(1280, 1180, 1320, 330, mixCol(T('hill', PAL.teal), PAL.night, .45), t, 0);
     boilSeed('gGround');
-    paint(rectPts(-200, G - 20, W + 400, 420, 3), { wash: mixCol(PAL.sap, PAL.night, .3), fill: mixCol(PAL.sap, PAL.night, .55), fillOp: 100, bleed: .05, tex: .6, ink: null });
+    paint(rectPts(-200, G - 20, W + 400, 420, 3), { wash: mixCol(T('ground', PAL.sap), PAL.night, .3), fill: mixCol(T('ground', PAL.sap), PAL.night, .55), fillOp: 100, bleed: .05, tex: .6, ink: null });
     inkLine([[-200, G - 18], [W / 2, G - 24], [W + 200, G - 16]], 1, PAL.ink, 'ink', .5);
     const sx = o.sx ?? 1120, star = [sx, G - 34];
     const walk = stroll(lt, .2, touch - .5, 420, 860, u), x = walk.x;
@@ -140,7 +144,7 @@
     camBegin(960, G - 250, kf(lt, [[0, 1.1], [dur, 1.14]]));
     sky(t, { moon: o.moon, stars: 22, cloud: 0 });
     boilSeed('gGroundP');
-    paint(rectPts(-200, G - 10, W + 400, 460, 3), { wash: mixCol(PAL.sap, PAL.night, .35), ink: null });
+    paint(rectPts(-200, G - 10, W + 400, 460, 3), { wash: mixCol(T('ground', PAL.sap), PAL.night, .35), ink: null });
     const mood = emotions(lt, [[0, 'curious'], [dur * .35, 'happy'], [dur * .62, 'idea'], [dur * .8, 'love']]);
     clawd(960, G, u, { ...mood, view: 'front' });
     camEnd();
@@ -152,9 +156,9 @@
     const G = o.gy ?? 900, u = o.u ?? 20;
     camBegin(kf(t, [[0, 940], [dur, 900]]), kf(t, [[0, 600], [dur, 575]]), 1.03);
     sky(t, { moon: o.moon, stars: 26 });
-    hill(1400, 1160, 1200, 320, mixCol(PAL.teal, PAL.night, .5), t, 0);
+    hill(1400, 1160, 1200, 320, mixCol(T('hill', PAL.teal), PAL.night, .5), t, 0);
     boilSeed('gGroundR');
-    paint(rectPts(-200, G - 20, W + 400, 420, 3), { wash: mixCol(PAL.sap, PAL.night, .4), fill: mixCol(PAL.sap, PAL.night, .6), fillOp: 100, bleed: .05, tex: .6, ink: null });
+    paint(rectPts(-200, G - 20, W + 400, 420, 3), { wash: mixCol(T('ground', PAL.sap), PAL.night, .4), fill: mixCol(T('ground', PAL.sap), PAL.night, .6), fillOp: 100, bleed: .05, tex: .6, ink: null });
     drizzle(t, lt, dur);
     const walk = stroll(lt, .3, dur - .6, 560, 1180, u), x = walk.x;
     const mood = emotions(lt, [[0, 'hopeful'], [dur * .45, 'happy'], [dur * .8, 'sleepy']]);
@@ -183,6 +187,17 @@
     const bpm = spec.bpm || 96;
     window.applyProject({ duration: seconds, bpm, offset: 0 });
 
+    // 三种基调：换天空、地面和天气，不换镜头语言
+    const THEMES = {
+      'dry-plain': { base: mixCol(PAL.indigo, PAL.ochre, .3), band: mixCol(PAL.clay, PAL.violet, .3), high: mixCol(PAL.ochre, PAL.violet, .45),
+        hill: mixCol(PAL.clay, PAL.night, .2), ground: mixCol(PAL.ochre, PAL.clay, .45), moon: mixCol(PAL.cream, PAL.ochre, .4), stars: 12, rainOn: false },
+      'rain-city': { base: mixCol(PAL.indigo, PAL.teal, .38), band: mixCol(PAL.violet, PAL.teal, .35), high: PAL.indigo,
+        hill: mixCol(PAL.teal, PAL.night, .15), ground: mixCol(PAL.sap, PAL.night, .25), moon: PAL.cream, stars: 18, rainOn: true },
+      'night-field': { base: PAL.night, band: PAL.violet, high: PAL.indigo,
+        hill: PAL.teal, ground: PAL.sap, moon: PAL.cream, stars: 40, rainOn: true },
+    };
+    THEME = THEMES[spec.style] || THEMES['night-field'];
+
     const seed = spec.seed ?? 1;
     const rnd = lcg(seed);
     const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
@@ -192,10 +207,10 @@
     // 镜头表：按歌长算个大概的镜头数，每段 8–14 秒
     const n = clamp(Math.round(seconds / 11), 2, 12);
     const seg = seconds / n;
-    const order = ['wide', 'meet', 'portrait', 'rain', 'wide', 'meet'];
+    const order = ['wide', 'meet', 'portrait', 'rain', 'wide', 'meet'].filter((k) => k !== 'rain' || THEME.rainOn);
     const shotsList = [];
     for (let i = 0; i < n; i++) {
-      const kind = i === 0 ? 'wide' : i === n - 1 ? pick(['portrait', 'rain']) : pick(order.slice(1));
+      const kind = i === 0 ? 'wide' : i === n - 1 ? pick(THEME.rainOn ? ['portrait', 'rain'] : ['portrait']) : pick(order.slice(1));
       shotsList.push([i * seg, kind]);
     }
 

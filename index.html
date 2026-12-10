@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -22,6 +22,7 @@
       <a href="#inside">引擎内窥</a>
       <a href="#frames">静帧</a>
       <a href="#how">原理</a>
+      <a href="#skill">skill</a>
       <a class="btn btn-sm" href="#make">开始创作</a>
     </nav>
   </div>
@@ -282,6 +283,20 @@
     </div>
   </section>
 
+  <section class="wrap skill" id="skill">
+    <h2>把 skill 带走</h2>
+    <p class="sub">网页里跑的是 skill 的<b>精简导演</b>：四个镜头、三种基调，谁上传一首歌都能渲出一部短片。完整版是给 agent 用的 skill——
+      你说一段故事，它写分镜、写镜头代码、先出预览，你点头之后才在你自己机器上渲染整片。</p>
+    <div class="skill-row">
+      <a class="btn" href="skill/painted-animation-skill.zip" download>下载 skill · 1.1 MB</a>
+      <a class="btn btn-ghost" href="skill/painted-animation/SKILL.md" target="_blank" rel="noopener">看看 SKILL.md</a>
+    </div>
+    <ol class="skill-steps">
+      <li><b>解压</b>到 <code>~/.dsh/skills/painted-animation</code>（用 Claude Code 的话放 <code>~/.claude/skills/</code>）。</li>
+      <li><b>把三样放在一起</b>：歌、这份<b>生成单</b>（mv-job.json + 生成单.md）、以及 skill 本身。</li>
+      <li><b>交给 agent</b>，粘上「复制给 agent 的指令」：它建项目、出分镜、渲预览，你点头之后才渲整片。</li>
+    </ol>
+  </section>
   <section class="credits wrap" id="credits">
     <div class="credit">
       <img class="credit-face" src="media/avatar.jpg" alt="制作人头像" width="96" height="96">
