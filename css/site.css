@@ -198,3 +198,12 @@ section.band > .wrap { padding: 0; }
 .film-done video { width: 100%; border-radius: 12px; background: #1b1820; }
 .film-done .btn { margin-top: 12px; }
 #filmCancel { margin-top: 12px; }
+
+/* ---- 制作人 ---- */
+.credits { padding: 0 0 26px; margin-top: -34px; }
+.credit { display: flex; align-items: center; gap: 18px; }
+.credit-face { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: #12101a; box-shadow: var(--shadow); }
+.credit-text { min-width: 0; }
+.credit-line { margin: 6px 0 0; font-size: 15px; color: var(--ink); }
+.credit-line b { font-weight: 600; }
+@media (max-width: 520px) { .credit-face { width: 62px; height: 62px; } .credit-line { font-size: 14px; } }
