@@ -241,6 +241,27 @@
     if (window.JobState) window.JobState.setStatus(`成片已生成 · ${plan.container.toUpperCase()} · ${fmtSize(blob.size)}`);
   };
 
+  // 从歌名和时长算一个种子：同一首歌唱同一部片，换一首歌换一组取景、星星和天气
+  const seedOf = (s) => {
+    let h = 2166136261;
+    for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return h >>> 0;
+  };
+
+  // 把引擎切到"这首歌唱的那部片"，返回恢复函数（演示面板用的仍是那 11 秒 demo）
+  const useFilm = (seconds) => {
+    const demoShots = SHOTS.slice();
+    const demo = { duration: PROJECT.duration, bpm: PROJECT.bpm, offset: PROJECT.offset };
+    const song = (window.JobState && window.JobState.song) || {};
+    const bpm = song.bpm || 96;
+    if (window.buildFilm) window.buildFilm({ seconds, bpm, seed: seedOf(`${song.title || ''}|${song.file || ''}|${seconds.toFixed(2)}`) });
+    else window.applyProject({ duration: seconds, bpm, offset: 0 });
+    return () => {
+      SHOTS.length = 0; SHOTS.push(...demoShots);
+      window.applyProject(demo);
+    };
+  };
+
   const start = async () => {
     if (busy) return;
     const js = window.JobState;
@@ -257,6 +278,7 @@
     const seconds = js.seconds();
     cancelFlag = false;
     setBusy(true);
+    const restore = useFilm(seconds);
     phaseEl.textContent = '正在准备编码器…';
     etaEl.textContent = '';
     bar.style.width = '0%';
@@ -274,6 +296,7 @@
       }
       wrap.hidden = true;
     } finally {
+      if (restore) restore();
       setBusy(false);
     }
   };

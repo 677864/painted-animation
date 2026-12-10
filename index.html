@@ -53,8 +53,8 @@
 
   <section id="generate" class="wrap">
     <h2>正式生成</h2>
-    <p class="sub">选一首歌，页面会<b>直接在浏览器里渲染成片</b>：逐帧画出 1920×1080，再用 WebCodecs 把画面和音乐编成
-      MP4 交给你下载。不想等，也可以下载生成单，交给 painted-animation 离线渲染。</p>
+    <p class="sub">选一首歌，页面会按这首歌的<b>长度和节拍排出一部属于它的短片</b>——远景、相遇、近景、雨，然后逐帧画出
+      1920×1080，用 WebCodecs 把画面和音乐编成 MP4 交给你下载。不想等，也可以下载生成单，交给 painted-animation 离线渲染。</p>
 
     <div class="gen">
       <div class="gen-step">
@@ -308,6 +308,7 @@
 <script src="engine/clawd.js"></script>
 <script src="engine/timeline.js"></script>
 <script src="engine/scenes/demo.js"></script>
+  <script src="engine/scenes/generic.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/player.js"></script>
 <script src="js/upload.js"></script>

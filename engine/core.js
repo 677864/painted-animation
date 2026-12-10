@@ -1,7 +1,16 @@
-﻿// core.js: constants, helpers, paper, paint wrapper, compositing and render hooks.
+// core.js: constants, helpers, paper, paint wrapper, compositing and render hooks.
 // Length and rhythm come from PROJECT in config.js.
 const W = 1920, H = 1080;
-const BPM = PROJECT.bpm, BEAT = 60 / BPM, OFF = PROJECT.offset || 0, BOIL = 12, DUR = PROJECT.duration;
+let BPM = PROJECT.bpm, BEAT = 60 / BPM, OFF = PROJECT.offset || 0, DUR = PROJECT.duration;
+const BOIL = 12;
+// 成片渲染前会换掉项目参数（歌长、节拍），所以时长和节奏不能是 const：
+// window.applyProject({ duration, bpm, offset }) 之后，引擎里所有靠节拍的动作和转场都会跟着新歌走。
+window.applyProject = (p = {}) => {
+  if (p.duration != null) DUR = PROJECT.duration = p.duration;
+  if (p.bpm != null) { BPM = PROJECT.bpm = p.bpm; BEAT = 60 / BPM; }
+  if (p.offset != null) OFF = PROJECT.offset = p.offset;
+  return { duration: DUR, bpm: BPM, beat: BEAT, offset: OFF };
+};
 const TAU = Math.PI * 2;
 const PAL = {
   paper: '#F3EBDC', ink: '#2B2233', clay: '#D97757', clayDk: '#A84D33', clayLt: '#F2A283',
